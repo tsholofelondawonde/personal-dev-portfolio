@@ -215,6 +215,7 @@ export function Navbar() {
           className="md:hidden"
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
+          aria-controls="mobile-menu"
           aria-label="Toggle menu"
         >
           {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -223,7 +224,7 @@ export function Navbar() {
 
       {/* Mobile Navigation */}
       {isOpen && (
-        <div className="md:hidden border-t border-border bg-background animate-fade-in">
+        <div id="mobile-menu" className="md:hidden border-t border-border bg-background animate-fade-in">
           <div className="flex flex-col gap-1 px-4 py-4">
             {primaryNav.map((item) => {
               const active = isNavItemActive(pathname, item);

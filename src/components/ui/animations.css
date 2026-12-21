@@ -56,9 +56,11 @@
   animation-delay: 0.6s;
 }
 
-/* Smooth scroll behavior */
-html {
-  scroll-behavior: smooth;
+/* Smooth scroll behavior — only for visitors who haven't asked for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Respect prefers-reduced-motion */
@@ -123,9 +125,10 @@ select:focus-visible {
   transition-duration: 200ms;
 }
 
-/* Prevent layout shift on scroll */
+/* Prevent layout shift when a page gains or loses a scrollbar: reserve the
+   gutter instead of forcing an always-visible scrollbar track */
 html {
-  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 /* Smooth hover transitions for images */
@@ -139,29 +142,34 @@ img {
   color: hsl(var(--primary-foreground));
 }
 
-/* Scrollbar styling for modern browsers */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+/* Scrollbar colours: standard properties, set once on the root and inherited.
+   The red thumb keeps at least 3:1 contrast against the track and the page in
+   both themes. Width stays at the default so the thumb is easy to grab. */
+:root {
+  --scrollbar-thumb: hsl(var(--primary));
+  --scrollbar-track: hsl(var(--muted));
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-::-webkit-scrollbar-track {
-  background: hsl(var(--muted));
-}
+/* Legacy fallback for browsers without scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--primary));
-  border-radius: 5px;
-}
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--primary) / 0.8);
-}
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 5px;
+  }
 
-/* Firefox scrollbar */
-* {
-  scrollbar-color: hsl(var(--primary)) hsl(var(--muted));
-  scrollbar-width: thin;
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.8);
+  }
 }
 
 /* Enhance link interactions — scoped to prose content only to avoid breaking nav */
