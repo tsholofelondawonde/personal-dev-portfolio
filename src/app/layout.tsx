@@ -1,5 +1,6 @@
 
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
+import type { Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 import { Navbar } from "@/components/layout/header";
@@ -27,6 +28,17 @@ export const metadata = generateSEOMetadata({
   description: personalInfo.bio,
   canonicalUrl: getSiteUrl(),
 });
+
+// Tell the browser up front that the site supports both schemes, so native UI
+// (form controls, scrollbars, the page canvas) matches before CSS loads, and
+// tint the mobile browser bar to the page background.
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f5f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d0f" },
+  ],
+};
 
 export default function Layout({ children }: LayoutProps) {
   const siteUrl = getSiteUrl();
@@ -117,6 +129,8 @@ if(window.self!==window.top)c.add('embedded');
       <body>
         {/* Global SVG Noise Overlay */}
         <svg
+          aria-hidden="true"
+          focusable="false"
           className="pointer-events-none fixed inset-0 z-50 h-full w-full opacity-[0.05]"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -153,8 +167,15 @@ if(window.self!==window.top)c.add('embedded');
           <GSAPProvider>
             <EasterEggsInit />
             <div className="min-h-screen flex flex-col">
+              {/* Skip link: first tab stop, lets keyboard users bypass the nav */}
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:outline focus:outline-2 focus:outline-primary mono-label"
+              >
+                Skip to main content
+              </a>
               <Navbar />
-              <main className="flex-1 pt-0">
+              <main id="main-content" tabIndex={-1} className="flex-1 pt-0 focus:outline-none">
                 {children}
               </main>
               <Footer />

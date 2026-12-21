@@ -13,6 +13,10 @@
   }
 
   :root {
+    /* Native UI (form controls, scrollbars, canvas) follows the active theme */
+    color-scheme: light;
+    accent-color: hsl(var(--primary));
+
     /* Telemetry Day (light complement) — same racing-red/tertiary-blue brand
        hues as the dark spec, laid over light engineered-grey surfaces. */
     --background: 210 10% 96%;
@@ -65,6 +69,8 @@
   }
 
   .dark {
+    color-scheme: dark;
+
     /* Telemetry Noir — motorsport/terminal dark theme, see DESIGN-f1.md */
     --background: 210 14% 5%;
     --foreground: 240 5% 89%;
@@ -123,6 +129,13 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
+    /* Even out short multi-line headings instead of leaving one word dangling */
+    text-wrap: balance;
+  }
+
+  /* Avoid single-word last lines in running text */
+  p, li, blockquote, figcaption, dd {
+    text-wrap: pretty;
   }
 }
 
@@ -181,6 +194,38 @@
   .mono-label {
     @apply font-mono text-2xs uppercase tracking-wide text-muted-foreground;
   }
+}
+
+/* Reading progress bar on articles — a scroll-driven animation with no
+   JavaScript. Hidden unless the browser supports scroll timelines and the
+   visitor hasn't asked for reduced motion; it's decorative, so no fallback. */
+.reading-progress {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .reading-progress {
+      display: block;
+      position: fixed;
+      inset-inline: 0;
+      inset-block-start: 0;
+      z-index: 60;
+      block-size: 3px;
+      background: hsl(var(--primary));
+      transform-origin: 0 50%;
+      animation-name: reading-progress-grow;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes reading-progress-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 /* Embedded (inside a desktop-mode iframe): hide site chrome, no flash */
