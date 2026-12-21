@@ -95,12 +95,20 @@ export default async function WorkPage() {
               {copy.workIntro}
             </p>
 
-            <Link
-              href="/projects"
-              className="mono-label inline-flex items-center border-b border-primary pb-1 text-primary transition-colors hover:text-primary/80"
-            >
-              Browse every project →
-            </Link>
+            <div className="flex flex-wrap gap-6">
+              <Link
+                href="/projects"
+                className="mono-label inline-flex items-center border-b border-primary pb-1 text-primary transition-colors hover:text-primary/80"
+              >
+                Browse every project →
+              </Link>
+              <Link
+                href="/work/modern-web"
+                className="mono-label inline-flex items-center border-b border-primary pb-1 text-primary transition-colors hover:text-primary/80"
+              >
+                Modern Web Lab →
+              </Link>
+            </div>
           </div>
 
           <ProjectSection

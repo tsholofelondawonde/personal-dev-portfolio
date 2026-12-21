@@ -33,6 +33,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.9,
     },
+    {
+      url: `${SITE_URL}/work/modern-web`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
     // One page per canonical topic in src/lib/taxonomy.ts.
     ...allTopicSlugs().map(({ slug }) => ({
       url: `${SITE_URL}/writing/topic/${slug}`,

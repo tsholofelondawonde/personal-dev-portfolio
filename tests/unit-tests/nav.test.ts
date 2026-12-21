@@ -26,6 +26,11 @@ describe('primaryNav', () => {
     );
   });
 
+  it('links the Modern Web Lab from the Work menu', () => {
+    expect(navItem('Work').children?.map((child) => child.path)).toContain('/work/modern-web');
+    expect(isNavItemActive('/work/modern-web', navItem('Work'))).toBe(true);
+  });
+
   it('keeps every legacy URL reachable from the footer', () => {
     const paths = footerNav.map((link) => link.path);
     expect(paths).toEqual(

@@ -1,0 +1,401 @@
+/*
+ * Styles for the Modern Web Lab demos. Each block follows the Modern Web
+ * Guidance guide named above it. Rules stay flat (no CSS nesting) so they
+ * pass through the existing PostCSS pipeline unchanged.
+ */
+
+/* ---------- Scroll progress bar: ui-atoms/scroll-progress-indicator ---------- */
+/* Decorative, so no fallback: browsers without scroll timelines show nothing. */
+.progress {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      display: block;
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      z-index: 60;
+      block-size: 2px;
+      background: hsl(var(--primary));
+      transform-origin: 0 50%;
+      animation: grow-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes grow-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Shared demo stage ---------- */
+.stage {
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
+  padding: 1.25rem;
+  min-block-size: 9rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  padding: 0.5rem 0.9rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.button:hover,
+.button:focus-visible {
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary));
+}
+
+.buttonPrimary {
+  background: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.buttonPrimary:hover,
+.buttonPrimary:focus-visible {
+  color: hsl(var(--primary-foreground));
+  opacity: 0.9;
+}
+
+/* ---------- Modal dialog: ui-components/dialog + ui-behaviors/animate-to-from-top-layer ---------- */
+.dialog {
+  inline-size: min(28rem, calc(100vw - 2rem));
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  padding: 1.5rem;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.25s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog {
+    transform: scale(0.95);
+  }
+
+  .dialog[open] {
+    transform: scale(1);
+  }
+
+  @starting-style {
+    .dialog[open] {
+      transform: scale(0.95);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog {
+    transition-duration: 0.1s;
+  }
+}
+
+/* Stops scrolling inside or over the dialog from moving the page behind it. */
+.dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(0 0 0 / 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.25s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.dialog[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}
+
+@starting-style {
+  .dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 0);
+  }
+}
+
+/* ---------- Anchored popover: ui-atoms/viewport-aware-dropdowns ---------- */
+/* Without the Popover API the attribute is ignored, so the panel would always
+   show. The component toggles .popoverFallbackOpen itself in that case. */
+@supports not selector(:popover-open) {
+  .popover {
+    display: none;
+  }
+
+  .popover.popoverFallbackOpen {
+    display: block;
+    margin-block-start: 0.5rem;
+  }
+}
+
+.popover {
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  padding: 0.75rem;
+  max-inline-size: 16rem;
+}
+
+.popoverList {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.popoverItem {
+  display: block;
+  inline-size: 100%;
+  text-align: start;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.875rem;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+.popoverItem:hover,
+.popoverItem:focus-visible {
+  background: hsl(var(--muted));
+  color: hsl(var(--primary));
+}
+
+/* Only drop the UA centring when the browser can anchor the popover instead.
+   popovertarget gives the trigger an implicit anchor, so no anchor-name. */
+@supports (anchor-name: --a) {
+  .popover {
+    inset: auto;
+    margin: 0;
+    margin-block-start: 0.25rem;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+/* ---------- Animated accordion: ui-components/accordion ---------- */
+.accordion {
+  border-block-start: 1px solid hsl(var(--border));
+}
+
+.accordionItem {
+  border-block-end: 1px solid hsl(var(--border));
+}
+
+.accordionSummary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75ch;
+  padding: 0.75rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.accordionSummary::-webkit-details-marker {
+  display: none;
+}
+
+/* Marker right before the label, rotated rather than swapped. */
+.accordionSummary::before {
+  content: '';
+  inline-size: 0.6em;
+  block-size: 0.6em;
+  flex-shrink: 0;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  rotate: -45deg;
+  color: hsl(var(--primary));
+}
+
+.accordionSummary:dir(rtl)::before {
+  rotate: 135deg;
+}
+
+.accordionItem[open] > .accordionSummary::before {
+  rotate: 45deg;
+}
+
+.accordionBody {
+  padding-block-end: 1rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.accordionItem::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.accordionItem:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .accordionSummary::before {
+    transition: rotate 0.2s;
+  }
+
+  .accordionItem::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* ---------- View transitions: ui-behaviors/same-document-transitions ---------- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
+.tileFirst {
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary));
+}
+
+/* ---------- Container queries: css/size-aware-styling ---------- */
+.resizer {
+  inline-size: 100%;
+  min-inline-size: 12rem;
+  max-inline-size: 100%;
+  border: 1px dashed hsl(var(--border));
+  padding: 0.5rem;
+  container-type: inline-size;
+}
+
+.cqCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  padding: 0.75rem;
+}
+
+.cqMedia {
+  aspect-ratio: 16 / 9;
+  background:
+    linear-gradient(135deg, hsl(var(--primary) / 0.35), transparent 70%),
+    hsl(var(--muted));
+}
+
+.cqExtra {
+  display: none;
+}
+
+@container (min-width: 26rem) {
+  .cqCard {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .cqMedia {
+    inline-size: 9rem;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+  }
+
+  .cqExtra {
+    display: block;
+  }
+}
+
+/* ---------- :has(): css/child-state-based-styling ---------- */
+.choices {
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid hsl(var(--border));
+  padding: 1rem;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.choices:has(input:checked) {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.06);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: hsl(var(--primary) / 0.5);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.choice input {
+  accent-color: hsl(var(--primary));
+}
+
+.choicesHint {
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.choicesHintOn {
+  display: none;
+}
+
+.choices:has(input:checked) .choicesHintOff {
+  display: none;
+}
+
+.choices:has(input:checked) .choicesHintOn {
+  display: inline;
+}

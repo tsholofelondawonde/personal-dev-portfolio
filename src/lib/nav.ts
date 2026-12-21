@@ -39,6 +39,7 @@ export const primaryNav: NavItem[] = [
     children: [
       { name: 'Projects', path: '/projects?category=professional' },
       { name: 'Experiments', path: '/projects?category=personal' },
+      { name: 'Modern Web Lab', path: '/work/modern-web' },
     ],
   },
   {
