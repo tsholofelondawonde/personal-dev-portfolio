@@ -2,12 +2,9 @@
 
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
-import type { TutorialPostSummary } from '@/lib/tutorial';
-import {
-  toggleTutorialPublishedAction,
-  toggleTutorialFeaturedAction,
-  deleteTutorialAction,
-} from '@/app/admin/tutorials/actions';
+import type { WritingKind, WritingSummary } from '@/lib/content';
+import { WRITING_KINDS } from '@/components/admin/writing-kinds';
+import { WRITING_ACTIONS } from '@/components/admin/writing-actions';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,32 +18,36 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Pencil, Trash2 } from 'lucide-react';
 
-interface AdminTutorialRowProps {
-  tutorial: TutorialPostSummary;
+interface AdminWritingRowProps {
+  kind: WritingKind;
+  item: WritingSummary;
 }
 
-export function AdminTutorialRow({ tutorial }: AdminTutorialRowProps) {
+/** One row of the blog post / tutorial list in the admin dashboard. */
+export function AdminWritingRow({ kind, item }: AdminWritingRowProps) {
+  const { noun, publicPath, adminPath } = WRITING_KINDS[kind];
+  const actions = WRITING_ACTIONS[kind];
   const [isPending, startTransition] = useTransition();
-  const [published, setPublished] = useState(tutorial.published);
-  const [featured, setFeatured] = useState(tutorial.featured);
+  const [published, setPublished] = useState(item.published);
+  const [featured, setFeatured] = useState(item.featured);
 
   const handlePublish = () => {
     const next = !published;
     setPublished(next);
-    startTransition(() => toggleTutorialPublishedAction(tutorial.slug, next));
+    startTransition(() => actions.setPublished(item.slug, next));
   };
 
   const handleFeatured = () => {
     const next = !featured;
     setFeatured(next);
-    startTransition(() => toggleTutorialFeaturedAction(tutorial.slug, next));
+    startTransition(() => actions.setFeatured(item.slug, next));
   };
 
   const handleDelete = () => {
-    startTransition(() => deleteTutorialAction(tutorial.slug));
+    startTransition(() => actions.remove(item.slug));
   };
 
-  const formattedDate = new Date(tutorial.date).toLocaleDateString('en-GB', {
+  const formattedDate = new Date(item.date).toLocaleDateString('en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -61,9 +62,9 @@ export function AdminTutorialRow({ tutorial }: AdminTutorialRowProps) {
             <span
               className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${published ? 'bg-accent' : 'bg-muted-foreground/40'}`}
             />
-            <span className="font-medium text-foreground line-clamp-1">{tutorial.title}</span>
+            <span className="font-medium text-foreground line-clamp-1">{item.title}</span>
           </div>
-          <span className="text-xs text-muted-foreground font-mono pl-3.5">/tutorials/{tutorial.slug}</span>
+          <span className="text-xs text-muted-foreground font-mono pl-3.5">{publicPath}/{item.slug}</span>
         </div>
       </td>
 
@@ -122,9 +123,9 @@ export function AdminTutorialRow({ tutorial }: AdminTutorialRowProps) {
       <td className="px-4 py-3.5">
         <div className="flex items-center justify-end gap-1.5">
           <Link
-            href={`/admin/tutorials/${tutorial.slug}`}
+            href={`${adminPath}/${item.slug}`}
             className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-primary/10 transition-colors text-muted-foreground hover:text-primary"
-            title="Edit tutorial"
+            title={`Edit ${noun}`}
           >
             <Pencil className="h-3.5 w-3.5" />
           </Link>
@@ -133,7 +134,7 @@ export function AdminTutorialRow({ tutorial }: AdminTutorialRowProps) {
             <AlertDialogTrigger asChild>
               <button
                 className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive"
-                title="Delete tutorial"
+                title={`Delete ${noun}`}
                 disabled={isPending}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -141,9 +142,9 @@ export function AdminTutorialRow({ tutorial }: AdminTutorialRowProps) {
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete &quot;{tutorial.title}&quot;?</AlertDialogTitle>
+                <AlertDialogTitle>Delete &quot;{item.title}&quot;?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently delete the tutorial. This action cannot be undone.
+                  This will permanently delete the {noun}. This action cannot be undone.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

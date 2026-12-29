@@ -1,5 +1,5 @@
 import { getTutorialAdmin } from '@/lib/tutorial';
-import { TutorialEditor } from '@/components/admin/tutorial-editor';
+import { WritingEditor } from '@/components/admin/writing-editor';
 import { notFound } from 'next/navigation';
 
 interface EditTutorialPageProps {
@@ -12,5 +12,5 @@ export default async function EditTutorialPage({ params }: EditTutorialPageProps
 
   if (!tutorial) notFound();
 
-  return <TutorialEditor tutorial={tutorial} />;
+  return <WritingEditor kind="tutorial" item={tutorial} />;
 }

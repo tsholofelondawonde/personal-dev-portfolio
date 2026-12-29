@@ -1,5 +1,5 @@
-import { PostEditor } from '@/components/admin/post-editor';
+import { WritingEditor } from '@/components/admin/writing-editor';
 
 export default function NewPostPage() {
-  return <PostEditor />;
+  return <WritingEditor kind="post" />;
 }
