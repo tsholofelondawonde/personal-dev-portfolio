@@ -94,6 +94,9 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
         dangerouslySetInnerHTML={{ __html: generateJSONLD(blogPostingSchema) }}
       />
 
+      {/* Decorative reading progress bar, driven by scroll in CSS */}
+      <div className="reading-progress" aria-hidden="true" />
+
       <article className="py-28 lg:py-36 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
           {/* Back Button */}
