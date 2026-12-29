@@ -3,8 +3,8 @@ import { normalizeTopics } from '@/lib/taxonomy';
 /**
  * Pure helpers behind the Writing hub.
  *
- * Kept separate from `writing.ts` because that module is `'use server'`, where
- * every export becomes a server action. Merging, sorting and filtering are
+ * Kept separate from `writing.ts` because that module is `server-only` and
+ * cannot be imported by client components. Merging, sorting and filtering are
  * synchronous and belong on whichever side of the boundary needs them.
  */
 

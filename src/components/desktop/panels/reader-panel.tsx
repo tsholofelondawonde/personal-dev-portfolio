@@ -5,17 +5,16 @@ import { Calendar, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { BlogPostSkeleton } from '@/components/ui/skeleton';
-import { getBlogPost, getBlogPostsSummary, type BlogPost, type BlogPostSummary } from '@/lib/blog';
-import { getTutorial, getTutorialsSummary, type TutorialPostSummary } from '@/lib/tutorial';
-import type { BlogPost as TutorialPost } from '@/lib/blog';
+import type { Writing, WritingSummary } from '@/lib/content';
+import { getPublishedWritingAction, listPublishedWritingAction } from '@/app/desktop/actions';
 import 'highlight.js/styles/atom-one-dark.css';
 
 interface ReaderPanelProps {
   kind: 'blog' | 'tutorials';
 }
 
-type Summary = BlogPostSummary | TutorialPostSummary;
-type FullPost = BlogPost | TutorialPost;
+type Summary = WritingSummary;
+type FullPost = Writing;
 
 function formatDate(date: string): string {
   try {
@@ -32,8 +31,9 @@ export function ReaderPanel({ kind }: ReaderPanelProps) {
   const [loadingPost, setLoadingPost] = useState(false);
 
   const isTutorials = kind === 'tutorials';
-  const fetchSummaries = isTutorials ? getTutorialsSummary : getBlogPostsSummary;
-  const fetchOne = isTutorials ? getTutorial : getBlogPost;
+  const contentKind = isTutorials ? 'tutorial' : 'post';
+  const fetchSummaries = () => listPublishedWritingAction(contentKind);
+  const fetchOne = (slug: string) => getPublishedWritingAction(contentKind, slug);
 
   useEffect(() => {
     let cancelled = false;

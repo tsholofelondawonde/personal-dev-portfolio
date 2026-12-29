@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 /**
  * Data layer for the /now page.
