@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { isAdminUser } from '@/lib/supabase/admin';
 
 const MAX_ATTEMPTS = 5;
 const MAX_ATTEMPTS_PER_IP = 20;
@@ -31,13 +32,21 @@ export async function signInAction(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     // Never forward the provider's raw message — some Supabase error strings
     // (e.g. "Email not confirmed") are differentiable and would let an
     // attacker enumerate valid accounts.
     console.error('Admin sign-in failed:', error.message);
+    return { error: 'Invalid email or password.' };
+  }
+
+  // A valid Supabase account that isn't the site owner gets the same answer
+  // as a wrong password, and its new session is dropped straight away.
+  if (!isAdminUser(data.user)) {
+    await supabase.auth.signOut();
+    console.error('Admin sign-in refused for a non-admin account.');
     return { error: 'Invalid email or password.' };
   }
 

@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { isAdminUser } from '@/lib/supabase/admin';
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -37,10 +38,13 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  // Only the site owner's account counts as signed in for /admin. Any other
+  // Supabase user is treated exactly like a visitor.
+  const isAdmin = isAdminUser(user);
 
   // Protect all /admin/* routes except /admin/login
   if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
-    if (!user) {
+    if (!isAdmin) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = '/admin/login';
       loginUrl.searchParams.set('redirectedFrom', pathname);
@@ -48,8 +52,8 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // If already logged in, redirect away from /admin/login
-  if (pathname === '/admin/login' && user) {
+  // If already logged in as the admin, redirect away from /admin/login
+  if (pathname === '/admin/login' && isAdmin) {
     const adminUrl = request.nextUrl.clone();
     adminUrl.pathname = '/admin/blog';
     return NextResponse.redirect(adminUrl);
