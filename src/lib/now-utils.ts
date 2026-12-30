@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Pure helpers + types for the /now page.
 //
-// Split out of src/lib/now.ts (a 'use server' module) so these stay
+// Split out of src/lib/now.ts (a server-only module) so these stay
 // client-importable and so src/lib/supabase/types.ts can reference NowSection
 // without pulling in a server module — mirroring src/lib/writing-utils.ts.
 // ---------------------------------------------------------------------------

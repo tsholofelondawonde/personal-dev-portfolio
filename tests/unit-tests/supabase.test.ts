@@ -28,9 +28,10 @@ function makeAuthClient(user: unknown, error: unknown) {
 describe('requireAuth()', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    process.env.ADMIN_USER_ID = 'user-123';
   });
 
-  it('resolves without throwing when a user is authenticated', async () => {
+  it('resolves without throwing when the admin user is authenticated', async () => {
     vi.mocked(createClient).mockResolvedValue(
       makeAuthClient({ id: 'user-123', email: 'user@example.com' }, null) as unknown as Awaited<ReturnType<typeof createClient>>
     );
@@ -54,7 +55,25 @@ describe('requireAuth()', () => {
     await expect(requireAuth()).rejects.toThrow('Unauthorized');
   });
 
+  it('throws Unauthorized for a signed-in user who is not the admin', async () => {
+    vi.mocked(createClient).mockResolvedValue(
+      makeAuthClient({ id: 'someone-else', email: 'other@example.com' }, null) as unknown as Awaited<ReturnType<typeof createClient>>
+    );
+
+    await expect(requireAuth()).rejects.toThrow('not allowed');
+  });
+
+  it('throws Unauthorized for everyone when ADMIN_USER_ID is not set', async () => {
+    delete process.env.ADMIN_USER_ID;
+    vi.mocked(createClient).mockResolvedValue(
+      makeAuthClient({ id: 'user-123', email: 'user@example.com' }, null) as unknown as Awaited<ReturnType<typeof createClient>>
+    );
+
+    await expect(requireAuth()).rejects.toThrow('Unauthorized');
+  });
+
   it('rate-limits repeated calls for the same authenticated user', async () => {
+    process.env.ADMIN_USER_ID = 'rate-limit-user';
     vi.mocked(createClient).mockResolvedValue(
       makeAuthClient({ id: 'rate-limit-user', email: 'user@example.com' }, null) as unknown as Awaited<ReturnType<typeof createClient>>
     );

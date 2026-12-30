@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { isAdminUser } from '@/lib/supabase/admin';
 
 // A compromised session or a buggy client retry-loop can otherwise hammer
 // mutation endpoints indefinitely — auth alone doesn't limit call volume.
@@ -8,7 +9,8 @@ const MUTATION_WINDOW_MS = 60 * 1000;
 
 /**
  * Server-side auth guard for Server Actions.
- * Throws an error if there is no authenticated session, which Next.js
+ * Throws an error unless the request carries a session for the site owner
+ * (ADMIN_USER_ID — see ./admin.ts), which Next.js
  * surfaces as a 500 and prevents the action body from executing. Also rate
  * limits per authenticated user, since auth alone doesn't cap call volume.
  *
@@ -25,6 +27,10 @@ export async function requireAuth(): Promise<void> {
 
   if (error || !user) {
     throw new Error('Unauthorized: you must be signed in to perform this action.');
+  }
+
+  if (!isAdminUser(user)) {
+    throw new Error('Unauthorized: this account is not allowed to manage content.');
   }
 
   if (!checkRateLimit(`admin-mutation:${user.id}`, { limit: MUTATION_LIMIT, windowMs: MUTATION_WINDOW_MS })) {

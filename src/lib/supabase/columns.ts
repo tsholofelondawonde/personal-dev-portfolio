@@ -32,8 +32,7 @@ export const SUMMARY_COLUMNS =
  * migrations add is optional, because a pre-migration row simply will not have
  * it — the mappers default each one.
  *
- * Declared here rather than in blog.ts/tutorial.ts because those are
- * `'use server'` modules, where exported bindings become server actions.
+ * Shared by the writing data layer in src/lib/content.ts.
  */
 export interface WritingSummaryRow {
   slug: string;

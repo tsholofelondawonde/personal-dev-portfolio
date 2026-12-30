@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 import { getAllWriting } from '@/lib/writing';
 import { getProjects } from '@/lib/projects';

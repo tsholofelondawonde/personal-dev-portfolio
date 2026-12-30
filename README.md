@@ -1,218 +1,97 @@
-# Personal Portfolio
+# tsholofelondawonde.co.za
 
-Personal portfolio website built with Next.js 15+, TypeScript, Tailwind CSS, and Radix UI components. Features a comprehensive blog system with MDX support, project showcase, and advanced SEO implementation.
+The source for my personal site: a portfolio, a writing hub for articles and tutorials, and the small content management system behind them. I'm a software engineer working mostly in C#, .NET and Azure; this project is where I build in TypeScript and Next.js and write about what I learn.
 
-## Tech Stack
+**Live site:** [tsholofelondawonde.co.za](https://tsholofelondawonde.co.za)
 
-- **Framework**: Next.js 15+ with App Router & Turbopack
-- **Language**: TypeScript (strict mode)
-- **Styling**: Tailwind CSS + CVA (class-variance-authority)
-- **UI Components**: Radix UI primitives + custom components
-- **Content**: MDX for blogs with grey-matter frontmatter
-- **Icons**: Lucide React
-- **Forms**: React Hook Form + Zod validation
-- **Markdown Processing**: Remark + Rehype with syntax highlighting
-- **Animations**: Canvas confetti for celebration effects, custom CSS animations
-- **Utilities**: 
-  - `date-fns` for date formatting
-  - `embla-carousel-react` for responsive carousel components
-  - `recharts` for data visualisation and charts
-  - `@tailwindcss/typography` for prose/markdown styling
-- **SDK**: Firebase SDK installed (not actively deployed)
+## What it does
 
-## Getting Started
+- **Work and projects.** Professional and personal projects, filterable by category, each with its own page and links to related writing.
+- **Writing hub.** Articles (`/blog`) and tutorials (`/tutorials`) in one stream at `/writing`, with curated topic pages, featured and evergreen pieces, and cross-links between projects, articles and tutorials.
+- **Now page.** A short, regularly updated note on what I'm focused on.
+- **Desktop mode.** An optional windowed "desktop" view of the same content.
+- **Admin dashboard.** A private `/admin` area for writing in Markdown with a live preview, publishing, featuring and linking content. Only the site owner's account can sign in.
+- **SEO.** Generated sitemap and robots.txt, per-page metadata, Open Graph images and JSON-LD structured data.
 
-### Prerequisites
+## Stack
 
-- Node.js 18+ 
-- npm or yarn
+| Area | Choice |
+| --- | --- |
+| Framework | Next.js 15 (App Router, Server Components, Server Actions), React 18 |
+| Language | TypeScript (strict) |
+| Data and auth | Supabase (Postgres with row-level security, Supabase Auth) |
+| UI | Tailwind CSS, Radix UI primitives, GSAP for motion |
+| Content | Markdown rendered with remark and rehype, with syntax highlighting |
+| Forms | React Hook Form with Zod schemas |
+| Analytics | PostHog, behind a cookie consent banner |
+| Testing | Vitest (unit and integration), Playwright (end to end) |
+| CI | GitHub Actions: lint, type check and tests with coverage thresholds on every pull request to `pre-release` or `master` |
 
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/tsholofelondawonde/personal-dev-portfolio.git
-cd personal-dev-portfolio
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Set up environment variables:
-```bash
-cp .env.example .env.local
-```
-
-Edit `.env.local` and set your site URL:
-```env
-NEXT_PUBLIC_SITE_URL=https://yoursite.com
-```
-
-4. Run the development server:
-```bash
-npm run dev
-```
-
-Open [http://localhost:9003](http://localhost:9003) in your browser.
-
-## Development Commands
-
-```bash
-npm run dev              # Start Next.js dev server on port 9003 with Turbopack
-npm run build            # Production build
-npm run typecheck        # Run TypeScript type checking
-npm run lint             # Run ESLint
-```
-
-## SEO Implementation
-
-This website includes a comprehensive SEO infrastructure:
-
-### ✅ Implemented Features
-
-- **Sitemap**: Auto-generated XML sitemap at `/sitemap.xml` with all pages and blog posts
-- **Robots.txt**: Crawl directives at `/robots.txt` with sitemap reference
-- **Metadata**: Complete metadata on all pages (title, description, OpenGraph, Twitter Cards)
-- **Structured Data**: JSON-LD schemas for Organisation, Website, Person, BlogPosting, and Breadcrumbs
-- **Canonical URLs**: Proper canonical URL tags on all pages
-- **Breadcrumb Navigation**: Visual breadcrumbs with schema markup
-- **Image Optimisation**: Next.js Image component with Supabase support
-
-### Environment Setup
-
-The site URL is configured via an environment variable:
-
-```env
-NEXT_PUBLIC_SITE_URL=https://yoursite.com
-```
-
-For local development, you can use:
-```env
-NEXT_PUBLIC_SITE_URL=http://localhost:9003
-```
-
-### Next Steps for SEO
-
-1. **Content Optimization**: 
-   - Optimise meta descriptions with target keywords
-   - Add alt text to images
-   - Improve internal linking structure
-
-2. **Google Search Console**:
-   - Verify site ownership at [Google Search Console](https://search.google.com/search-console)
-   - Submit sitemap: `https://yoursite.com/sitemap.xml`
-   - Monitor indexing status and search performance
-   - **Note**: Wait until content is fully optimised before submitting
-
-3. **Google Analytics** (Optional):
-   - Set up GA4 property
-   - Add measurement ID to `.env.local`:
-     ```env
-     NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
-     ```
-   - Implement tracking script in `app/layout.tsx`
-
-4. **Testing & Validation**:
-   - [Google Rich Results Test](https://search.google.com/test/rich-results)
-   - [Schema Markup Validator](https://validator.schema.org/)
-   - [PageSpeed Insights](https://pagespeed.web.dev/)
-
-## Project Structure
+## How it's put together
 
 ```
 src/
-├── app/                    # Next.js App Router pages
-│   ├── layout.tsx         # Root layout with SEO schemas
-│   ├── page.tsx           # Homepage
-│   ├── blog/              # Blog pages with metadata
-│   ├── projects/          # Projects showcase
-│   ├── about/             # About page
-│   ├── sitemap.ts         # Auto-generated sitemap
-│   └── robots.ts          # Robots.txt configuration
-├── components/
-│   ├── ui/                # Reusable UI components (Radix-based)
-│   ├── blog/              # Blog-specific components
-│   ├── home/              # Homepage sections
-│   ├── layout/            # Layout components (Navbar, Footer)
-│   └── data/              # Content data (content.ts)
-├── content/
-│   └── blog/              # MDX/Markdown blog posts
+├── app/                     Routes: public pages, /admin, and the desktop view
+│   └── admin/*/actions.ts   Server Actions for the dashboard, each guarded by requireAuth()
+├── components/              UI, grouped by feature (admin, desktop, home, writing, ui)
 ├── lib/
-│   ├── blog.ts            # Blog post loading logic
-│   ├── markdown.ts        # Markdown processing
-│   ├── utils.ts           # Utility functions
-│   └── seo/               # SEO utilities
-│       ├── metadata.ts    # Metadata generation helpers
-│       ├── structured-data.ts  # JSON-LD schema generators
-│       └── breadcrumbs.ts # Breadcrumb utilities
-├── hooks/                 # Custom React hooks
-└── contexts/              # React contexts
-
+│   ├── content.ts           One data layer for articles and tutorials (same shape, two tables)
+│   ├── blog.ts, tutorial.ts Named entry points over content.ts
+│   ├── projects.ts, now.ts  Data layers for projects and the now page
+│   ├── supabase/            Clients, the admin check and the auth guard
+│   └── seo/                 Metadata, structured data and breadcrumbs
+└── middleware.ts            Session refresh and the /admin gate
+supabase/migrations/         The full database schema, rebuildable from 0000 upwards
+tests/                       Vitest unit and integration tests, Playwright end-to-end tests
 ```
 
-## Adding Content
+A few decisions worth knowing about:
 
-### New Blog Post
+- **Data access is `server-only`.** Modules that use the Supabase service-role key import `server-only`, so they can never be bundled for the browser or exposed as Server Actions. Client components that need data (the desktop panels) call small, read-only Server Actions that validate their arguments and read only published rows.
+- **One owner, checked twice.** The dashboard accepts a single account, set by `ADMIN_USER_ID`. Middleware treats any other signed-in user as a visitor, and every admin Server Action re-checks the session and rate-limits calls, because Server Actions can be called directly without going through the page.
+- **Public reads go through RLS.** Public pages use the anon key, so Postgres policies decide what is visible: published rows only.
+- **One editor for two content types.** Articles and tutorials share the editor, the list and the data layer; only their wording, URLs and tables differ.
+- **The schema lives in the repo.** `supabase/migrations/` recreates every table, index, trigger, policy and grant on an empty project. Each file is idempotent and explains why the change was made.
 
-Create a new file in `src/content/blog/` with frontmatter:
+## Running it locally
 
-```markdown
----
-title: Your Post Title
-description: Brief summary of the post
-date: 2026-02-05
-author: Name LastName
-tags: [React, TypeScript, Web Development]
-readTime: 5 min read
-published: true
-featured: false
-image: https://example.com/image.jpg
-imageHint: Description of the image
----
+You need Node.js 20 or later and a Supabase project.
 
-# Your content here
-```
-
-The blog system automatically picks up new posts and adds them to the sitemap.
-
-### Updating Portfolio Content
-
-Edit `src/components/data/content.ts`:
-- `personalInfo`: Name, title, bio, contact, social links
-- `projects`: Array of project objects
-- `aboutContent`: About page content
-
-## Deployment
-
-This site is configured for Firebase hosting:
-### Build
 ```bash
-npm run build
+git clone https://github.com/tsholofelondawonde/personal-dev-portfolio.git
+cd personal-dev-portfolio
+npm ci
+cp .env.example .env.local   # then fill in the values
 ```
 
-### Hosting Options
+Set up the database by running the files in `supabase/migrations/` in order, either in the Supabase SQL editor or with `supabase db push`. Then create your user under Authentication → Users, copy its UID into `ADMIN_USER_ID`, and turn off public sign-ups (Authentication → Sign In / Providers).
 
-**Firebase App Hosting** (configured but not currently deployed):
-- `apphosting.yaml` is configured for Firebase App Hosting
-- Firebase SDK is installed for future deployment
-- To deploy to Firebase when ready:
-  ```bash
-  firebase deploy
-  ```
+```bash
+npm run dev        # http://localhost:9003
+```
 
-**Other Hosting**:
-- The static build output in `.next/` is compatible with any Node.js hosting platform
-- Can be deployed to Vercel, Netlify, AWS, Azure, or other services
-## License
+Optionally, `npm run seed` loads the sample posts in `src/content/blog/`.
 
-Personal portfolio - all rights reserved.
+## Scripts
+
+```bash
+npm run dev          # Dev server with Turbopack on port 9003
+npm run build        # Production build
+npm start            # Serve the production build
+npm run lint         # ESLint
+npm run typecheck    # tsc --noEmit
+npm test             # Vitest in watch mode (CI runs `npx vitest run --coverage`)
+npm run test:e2e     # Playwright; admin tests need PLAYWRIGHT_ADMIN_EMAIL and PLAYWRIGHT_ADMIN_PASSWORD
+```
+
+## Environment variables
+
+Every name is listed in [`.env.example`](.env.example). The app needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to run, and `ADMIN_USER_ID` for anyone to use the dashboard.
 
 ## Contact
 
-- **GitHub**: [@tsholofelondawonde](https://github.com/tsholofelondawonde)
-- **LinkedIn**: [Tsholofelo Ndawonde](https://www.linkedin.com/in/ndawonde/)
-- **Twitter**: [@tsholofelo_dev](https://x.com/tsholo_dev)
-- **Website**: [tsholofelondawonde.co.za](https://tsholofelondawonde.co.za)
+- GitHub: [@tsholofelondawonde](https://github.com/tsholofelondawonde)
+- LinkedIn: [Tsholofelo Ndawonde](https://www.linkedin.com/in/ndawonde/)
+- X: [@tsholo_dev](https://x.com/tsholo_dev)
 
+The code is shared for reading. All rights reserved.

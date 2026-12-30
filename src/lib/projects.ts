@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 // ---------------------------------------------------------------------------
 // Data-access layer for portfolio_projects (Supabase)
@@ -12,10 +12,6 @@ import type {
   ProjectCategory as ProjectCategoryRow,
 } from '@/lib/supabase/types';
 
-// Inline type-alias declarations, not a re-export statement (`export type {...}`) —
-// in a 'use server' file, Next.js scans named re-exports to build the server-action
-// manifest and chokes on ones that turn out to be type-only. Alias declarations are
-// stripped before that transform runs, matching the working pattern in blog.ts/tutorial.ts.
 export type PortfolioProject = PortfolioProjectRow;
 export type ProjectCategory = ProjectCategoryRow;
 
@@ -194,7 +190,9 @@ export async function getProjectByIdAdmin(
 }
 
 // ---------------------------------------------------------------------------
-// Writes (service-role, called from Server Actions only)
+// Writes (service role) — call only from Server Actions that have already
+// run requireAuth(). This module is server-only, so none of these can be
+// invoked from the browser directly.
 // ---------------------------------------------------------------------------
 
 export async function upsertProject(

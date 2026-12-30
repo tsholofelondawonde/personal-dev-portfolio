@@ -11,11 +11,8 @@ vi.mock('@/lib/markdown', () => ({
 
 import {
   getTutorial,
-  getAllTutorials,
   getTutorialsSummary,
-  getAllTutorialsSummary,
   getAllTutorialsForSitemap,
-  getAllTutorialsAdmin,
   getAllTutorialsAdminSummary,
   getTutorialAdmin,
   upsertTutorial,
@@ -97,27 +94,6 @@ describe('tutorial public API', () => {
     );
   });
 
-  it('getAllTutorials returns empty array on query error', async () => {
-    const builder = makeQueryBuilder({ data: null, error: { message: 'db error' } });
-    vi.mocked(createAnonClient).mockReturnValue(makeAnonClient(() => builder));
-
-    const result = await getAllTutorials();
-    expect(result).toEqual([]);
-  });
-
-  it('getAllTutorials maps and renders all rows', async () => {
-    const rows = [makeTutorialRow({ slug: 'a' }), makeTutorialRow({ slug: 'b', tags: null })];
-    const builder = makeQueryBuilder({ data: rows, error: null });
-    vi.mocked(createAnonClient).mockReturnValue(makeAnonClient(() => builder));
-
-    const result = await getAllTutorials();
-
-    expect(result).toHaveLength(2);
-    expect(result[0].slug).toBe('a');
-    expect(result[1].tags).toEqual([]);
-    expect(markdownToHtml).toHaveBeenCalledTimes(2);
-  });
-
   it('getTutorialsSummary maps summary fields', async () => {
     const rows = [makeTutorialRow({ slug: 'sum-1', tags: null })];
     const builder = makeQueryBuilder({ data: rows, error: null });
@@ -135,11 +111,11 @@ describe('tutorial public API', () => {
     ]);
   });
 
-  it('getAllTutorialsSummary returns empty array when query errors', async () => {
+  it('getTutorialsSummary returns empty array when query errors', async () => {
     const builder = makeQueryBuilder({ data: null, error: { message: 'db error' } });
     vi.mocked(createAnonClient).mockReturnValue(makeAnonClient(() => builder));
 
-    const result = await getAllTutorialsSummary();
+    const result = await getTutorialsSummary();
     expect(result).toEqual([]);
   });
 
@@ -161,19 +137,18 @@ describe('tutorial admin API', () => {
     vi.clearAllMocks();
   });
 
-  it('getAllTutorialsAdmin maps rows and preserves raw markdown content', async () => {
-    const rows = [makeTutorialRow({ slug: 'admin-1', content: '# raw md' })];
-    const builder = makeQueryBuilder({ data: rows, error: null });
+  it('getTutorialAdmin maps the row and preserves raw markdown content', async () => {
+    const builder = makeQueryBuilder({ data: makeTutorialRow({ slug: 'admin-1', content: '# raw md' }), error: null });
     vi.mocked(createServiceClient).mockReturnValue(makeServiceClient(() => builder));
 
-    const result = await getAllTutorialsAdmin();
+    const result = await getTutorialAdmin('admin-1');
 
-    expect(result).toEqual([
+    expect(result).toEqual(
       expect.objectContaining({
         slug: 'admin-1',
         content: '# raw md',
       }),
-    ]);
+    );
   });
 
   it('getAllTutorialsAdminSummary returns mapped summary rows', async () => {
