@@ -21,6 +21,7 @@ describe('middleware admin auth integration', () => {
     vi.clearAllMocks();
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'anon-test-key';
+    process.env.ADMIN_USER_ID = 'user-1';
   });
 
   it('redirects unauthenticated requests from /admin/* to /admin/login', async () => {
@@ -49,7 +50,21 @@ describe('middleware admin auth integration', () => {
     expect(response.headers.get('location')).toContain('/admin/blog');
   });
 
-  it('allows authenticated users to access protected admin routes', async () => {
+  it('treats a signed-in user who is not the admin like a visitor', async () => {
+    vi.mocked(createServerClient).mockReturnValue(
+      mockSupabaseUser({ id: 'someone-else' }) as ReturnType<typeof createServerClient>
+    );
+
+    const blocked = await middleware(new NextRequest('https://example.com/admin/blog'));
+    expect(blocked.status).toBe(307);
+    expect(blocked.headers.get('location')).toContain('/admin/login');
+
+    // ...and is not bounced away from the login page, which would loop.
+    const login = await middleware(new NextRequest('https://example.com/admin/login'));
+    expect(login.status).toBe(200);
+  });
+
+  it('allows the admin user to access protected admin routes', async () => {
     vi.mocked(createServerClient).mockReturnValue(
       mockSupabaseUser({ id: 'user-1' }) as ReturnType<typeof createServerClient>
     );

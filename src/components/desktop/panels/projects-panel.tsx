@@ -4,14 +4,15 @@ import { useEffect, useState } from 'react';
 import { ExternalLink, Github } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ProjectCardSkeleton } from '@/components/ui/skeleton';
-import { getProjects, type PortfolioProject } from '@/lib/projects';
+import type { PortfolioProject } from '@/lib/projects';
+import { listPublishedProjectsAction } from '@/app/desktop/actions';
 
 export function ProjectsPanel() {
   const [projects, setProjects] = useState<PortfolioProject[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    getProjects().then((data) => {
+    listPublishedProjectsAction().then((data) => {
       if (!cancelled) setProjects(data);
     });
     return () => {

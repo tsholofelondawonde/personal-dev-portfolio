@@ -29,9 +29,9 @@ drop policy if exists "Public can read now" on portfolio_now;
 create policy "Public can read now" on portfolio_now
   for select to public using (true);
 
+-- This file used to create this policy, which let any signed-in user edit the
+-- row. 0008 removes it; it is only dropped here so a re-run can't restore it.
 drop policy if exists "Authenticated users can manage now" on portfolio_now;
-create policy "Authenticated users can manage now" on portfolio_now
-  for all to authenticated using (true) with check (true);
 
 -- Seed the single row from the content that shipped in src/content/now.md.
 insert into portfolio_now (id, body, sections, updated_at)

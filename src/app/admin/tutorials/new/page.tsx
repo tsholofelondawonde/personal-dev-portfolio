@@ -1,5 +1,5 @@
-import { TutorialEditor } from '@/components/admin/tutorial-editor';
+import { WritingEditor } from '@/components/admin/writing-editor';
 
 export default function NewTutorialPage() {
-  return <TutorialEditor />;
+  return <WritingEditor kind="tutorial" />;
 }

@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 import { getBlogPostsSummary } from '@/lib/blog';
 import { getTutorialsSummary } from '@/lib/tutorial';
@@ -27,9 +27,8 @@ export async function getAllWriting(): Promise<WritingItem[]> {
 /**
  * Pieces explicitly marked `featured` in the CMS.
  *
- * There is no most-recent fallback here, unlike `getTopBlogPosts`. The Writing
- * hub renders Latest directly below Featured, so a fallback would print the
- * same cards twice — an empty result means "hide the section".
+ * There is no most-recent fallback here. The Writing hub renders Latest
+ * directly below Featured, so a fallback would print the same cards twice — an empty result means "hide the section".
  */
 export async function getFeaturedWriting(limit = 3): Promise<WritingItem[]> {
   const all = await getAllWriting();

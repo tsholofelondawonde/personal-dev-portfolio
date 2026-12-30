@@ -15,14 +15,11 @@ vi.mock('@/lib/markdown', () => ({
   markdownToHtml: vi.fn(async (content: string) => `<p>${content}</p>`),
 }));
 
-// blog.ts is a Next.js Server Action file — Vitest treats 'use server' as a
-// plain string expression, so it is safe to import directly.
+// blog.ts is server-only; vitest.config.ts stubs the `server-only` import.
 import {
   getBlogPost,
   getBlogPostsSummary,
-  getTopBlogPosts,
   getAllBlogPostsForSitemap,
-  getAllBlogPostsAdmin,
   getAllBlogPostsAdminSummary,
   getBlogPostAdmin,
   upsertBlogPost,
@@ -173,60 +170,6 @@ describe('getBlogPostsSummary()', () => {
 
 // ---------------------------------------------------------------------------
 
-describe('getTopBlogPosts()', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('returns featured posts when they exist', async () => {
-    const featuredRows = [makeDbRow({ slug: 'featured-1', featured: true })];
-
-    // First query (featured) returns data; second query (fallback) should not be called
-    const featuredBuilder = makeQueryBuilder({ data: featuredRows, error: null });
-    vi.mocked(createAnonClient).mockReturnValue(makeMockAnonClient(() => featuredBuilder));
-
-    const result = await getTopBlogPosts(3);
-
-    expect(result).toHaveLength(1);
-    expect(result[0].slug).toBe('featured-1');
-  });
-
-  it('falls back to most-recent posts when no featured posts exist', async () => {
-    const recentRows = [
-      makeDbRow({ slug: 'recent-1' }),
-      makeDbRow({ slug: 'recent-2' }),
-    ];
-
-    // createAnonClient is called once; both queries share the same client.
-    // from() is called twice — first for featured (returns []), second for recent.
-    let fromCallCount = 0;
-    const fromFn = vi.fn().mockImplementation(() => {
-      fromCallCount += 1;
-      return makeQueryBuilder({
-        data: fromCallCount === 1 ? [] : recentRows,
-        error: null,
-      });
-    });
-    vi.mocked(createAnonClient).mockReturnValue(makeMockAnonClient(fromFn));
-
-    const result = await getTopBlogPosts(3);
-
-    expect(result).toHaveLength(2);
-    expect(result[0].slug).toBe('recent-1');
-  });
-
-  it('respects the limit parameter on the featured query', async () => {
-    const featuredRows = [makeDbRow({ slug: 'f-1', featured: true })];
-    const builder = makeQueryBuilder({ data: featuredRows, error: null });
-    vi.mocked(createAnonClient).mockReturnValue(makeMockAnonClient(() => builder));
-
-    const result = await getTopBlogPosts(1);
-    // limit is applied in the chain — verify Supabase .limit() was invoked
-    expect(builder.limit).toHaveBeenCalledWith(1);
-    expect(result).toHaveLength(1);
-  });
-});
-
 // ---------------------------------------------------------------------------
 
 describe('getAllBlogPostsForSitemap()', () => {
@@ -262,51 +205,6 @@ describe('getAllBlogPostsForSitemap()', () => {
 // ---------------------------------------------------------------------------
 // Admin APIs (use createServiceClient)
 // ---------------------------------------------------------------------------
-
-describe('getAllBlogPostsAdmin()', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('returns an empty array when Supabase reports an error', async () => {
-    const builder = makeQueryBuilder({ data: null, error: { message: 'db error' } });
-    vi.mocked(createServiceClient).mockReturnValue(makeMockServiceClient(() => builder));
-
-    const result = await getAllBlogPostsAdmin();
-    expect(result).toEqual([]);
-  });
-
-  it('returns an empty array when data is null with no error', async () => {
-    const builder = makeQueryBuilder({ data: null, error: null });
-    vi.mocked(createServiceClient).mockReturnValue(makeMockServiceClient(() => builder));
-
-    const result = await getAllBlogPostsAdmin();
-    expect(result).toEqual([]);
-  });
-
-  it('maps snake_case DB fields to BlogPost objects', async () => {
-    const rows = [makeDbRow({ slug: 'admin-post', title: 'Admin Post' })];
-    const builder = makeQueryBuilder({ data: rows, error: null });
-    vi.mocked(createServiceClient).mockReturnValue(makeMockServiceClient(() => builder));
-
-    const result = await getAllBlogPostsAdmin();
-
-    expect(result).toHaveLength(1);
-    expect(result[0].slug).toBe('admin-post');
-    expect(result[0].readTime).toBe('5 min read');
-    expect(result[0].imageHint).toBe('A test image');
-    expect(result[0].tags).toEqual(['typescript', 'nextjs']);
-  });
-
-  it('normalises null tags to empty array', async () => {
-    const rows = [makeDbRow({ tags: null })];
-    const builder = makeQueryBuilder({ data: rows, error: null });
-    vi.mocked(createServiceClient).mockReturnValue(makeMockServiceClient(() => builder));
-
-    const result = await getAllBlogPostsAdmin();
-    expect(result[0].tags).toEqual([]);
-  });
-});
 
 // ---------------------------------------------------------------------------
 
@@ -480,20 +378,6 @@ describe('deleteBlogPost()', () => {
 // ---------------------------------------------------------------------------
 // Catch-block coverage for admin reads
 // ---------------------------------------------------------------------------
-
-describe('getAllBlogPostsAdmin() — exception path', () => {
-  beforeEach(() => { vi.clearAllMocks(); });
-
-  it('returns empty array when createServiceClient throws', async () => {
-    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.mocked(createServiceClient).mockImplementation(() => { throw new Error('no client'); });
-
-    const result = await getAllBlogPostsAdmin();
-    expect(result).toEqual([]);
-    expect(consoleErrorSpy).toHaveBeenCalled();
-    consoleErrorSpy.mockRestore();
-  });
-});
 
 describe('getAllBlogPostsAdminSummary() — exception path', () => {
   beforeEach(() => { vi.clearAllMocks(); });

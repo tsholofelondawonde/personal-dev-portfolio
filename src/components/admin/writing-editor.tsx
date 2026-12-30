@@ -1,12 +1,13 @@
 'use client';
+'use no memo';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { saveTutorialAction, deleteTutorialAction } from '@/app/admin/tutorials/actions';
-import type { BlogPost as TutorialPost } from '@/lib/blog';
+import type { Writing, WritingKind } from '@/lib/content';
+import { WRITING_KINDS, capitalise } from '@/components/admin/writing-kinds';
+import { WRITING_ACTIONS } from '@/components/admin/writing-actions';
 import { markdownToHtml } from '@/lib/markdown';
 import { Input } from '@/components/ui/input';
 import {
@@ -32,7 +33,7 @@ import { Eye, Save, Trash2, FileText, Hash, CalendarDays, User, Clock, Tag, Link
 // ---------------------------------------------------------------------------
 // Schema
 // ---------------------------------------------------------------------------
-const postSchema = z.object({
+const writingSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   slug: z
     .string()
@@ -57,7 +58,7 @@ const postSchema = z.object({
   content: z.string().min(1, 'Content is required'),
 });
 
-type PostForm = z.infer<typeof postSchema>;
+type WritingForm = z.infer<typeof writingSchema>;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -74,17 +75,22 @@ function titleToSlug(title: string): string {
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
-interface TutorialEditorProps {
-  tutorial?: TutorialPost; // undefined = new tutorial
+interface WritingEditorProps {
+  kind: WritingKind;
+  /** undefined = new piece */
+  item?: Writing;
 }
 
-export function TutorialEditor({ tutorial }: TutorialEditorProps) {
-  const router = useRouter();
+/** Shared editor for blog posts and tutorials — the two differ only in wording, URLs and actions. */
+export function WritingEditor({ kind, item }: WritingEditorProps) {
+  const config = WRITING_KINDS[kind];
+  const actions = WRITING_ACTIONS[kind];
+  const { noun } = config;
   const [isPending, startTransition] = useTransition();
   const [preview, setPreview] = useState('');
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const isNew = !tutorial;
+  const isNew = !item;
 
   const {
     control,
@@ -92,26 +98,26 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<PostForm>({
-    resolver: zodResolver(postSchema),
+  } = useForm<WritingForm>({
+    resolver: zodResolver(writingSchema),
     defaultValues: {
-      title: tutorial?.title ?? '',
-      slug: tutorial?.slug ?? '',
-      description: tutorial?.description ?? '',
-      author: tutorial?.author ?? 'Tsholofelo Ndawonde',
-      date: tutorial?.date ?? new Date().toISOString().split('T')[0],
-      tags: tutorial?.tags?.join(', ') ?? '',
-      readTime: tutorial?.readTime ?? '',
-      image: tutorial?.image ?? '',
-      imageHint: tutorial?.imageHint ?? '',
-      published: tutorial?.published ?? false,
-      featured: tutorial?.featured ?? false,
-      evergreen: tutorial?.evergreen ?? false,
-      topics: tutorial?.topics ?? [],
-      relatedPostSlugs: formatSlugList(tutorial?.relatedPostSlugs),
-      relatedTutorialSlugs: formatSlugList(tutorial?.relatedTutorialSlugs),
-      relatedProjectSlugs: formatSlugList(tutorial?.relatedProjectSlugs),
-      content: tutorial?.content ?? '',
+      title: item?.title ?? '',
+      slug: item?.slug ?? '',
+      description: item?.description ?? '',
+      author: item?.author ?? 'Tsholofelo Ndawonde',
+      date: item?.date ?? new Date().toISOString().split('T')[0],
+      tags: item?.tags?.join(', ') ?? '',
+      readTime: item?.readTime ?? '',
+      image: item?.image ?? '',
+      imageHint: item?.imageHint ?? '',
+      published: item?.published ?? false,
+      featured: item?.featured ?? false,
+      evergreen: item?.evergreen ?? false,
+      topics: item?.topics ?? [],
+      relatedPostSlugs: formatSlugList(item?.relatedPostSlugs),
+      relatedTutorialSlugs: formatSlugList(item?.relatedTutorialSlugs),
+      relatedProjectSlugs: formatSlugList(item?.relatedProjectSlugs),
+      content: item?.content ?? '',
     },
   });
 
@@ -123,7 +129,7 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
   const topics = useWatch({ control, name: 'topics' }) ?? [];
   const tagsValue = useWatch({ control, name: 'tags' }) ?? '';
 
-  // Auto-generate slug from title (only for new posts)
+  // Auto-generate slug from title (only for new pieces)
   useEffect(() => {
     if (isNew && titleValue) {
       setValue('slug', titleToSlug(titleValue), { shouldValidate: false });
@@ -146,11 +152,11 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
     return () => clearTimeout(timer);
   }, [content, updatePreview]);
 
-  const onSubmit = async (values: PostForm) => {
+  const onSubmit = async (values: WritingForm) => {
     setServerError(null);
     startTransition(async () => {
       try {
-        await saveTutorialAction({
+        await actions.save({
           slug: values.slug,
           title: values.title,
           description: values.description,
@@ -176,8 +182,8 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
   };
 
   const handleDelete = () => {
-    if (!tutorial) return;
-    startTransition(() => deleteTutorialAction(tutorial.slug));
+    if (!item) return;
+    startTransition(() => actions.remove(item.slug));
   };
 
   return (
@@ -186,9 +192,9 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
       <div className="sticky top-14 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-card/95 backdrop-blur border-b border-border flex items-center justify-between gap-4 mb-2">
         <div className="min-w-0">
           <h1 className="text-sm font-semibold text-foreground truncate">
-            {isNew ? 'New tutorial' : tutorial.title}
+            {isNew ? `New ${noun}` : item.title}
           </h1>
-          <p className="text-xs text-muted-foreground">{isNew ? 'Draft — unsaved' : 'Editing tutorial'}</p>
+          <p className="text-xs text-muted-foreground">{isNew ? 'Draft — unsaved' : `Editing ${noun}`}</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {!isNew && (
@@ -205,9 +211,9 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete this tutorial?</AlertDialogTitle>
+                  <AlertDialogTitle>Delete this {noun}?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will permanently delete &quot;{tutorial.title}&quot;. This cannot be undone.
+                    This will permanently delete &quot;{item.title}&quot;. This cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -228,7 +234,7 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
             className="inline-flex items-center gap-1.5 h-8 px-4 bg-primary text-primary-foreground rounded-md text-xs font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-sm"
           >
             <Save className="h-3.5 w-3.5" />
-            {isPending ? 'Saving…' : 'Save tutorial'}
+            {isPending ? 'Saving…' : `Save ${noun}`}
           </button>
         </div>
       </div>
@@ -240,11 +246,11 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
         </div>
       )}
 
-      {/* ── Card: Tutorial Details ── */}
+      {/* ── Card: Details ── */}
       <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
         <div className="flex items-center gap-2.5 px-5 py-3.5 border-b border-border bg-primary/5">
           <FileText className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold text-foreground">Tutorial Details</h2>
+          <h2 className="text-sm font-semibold text-foreground">{capitalise(noun)} Details</h2>
         </div>
         <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
           {/* Title */}
@@ -252,7 +258,7 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
             <Label htmlFor="title" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               Title
             </Label>
-            <Input id="title" placeholder="Tutorial title" className="text-sm font-medium" {...register('title')} />
+            <Input id="title" placeholder={`${capitalise(noun)} title`} className="text-sm font-medium" {...register('title')} />
             {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
           </div>
 
@@ -261,7 +267,7 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
             <Label htmlFor="slug" className="flex items-center gap-1 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               <Hash className="h-3 w-3" /> Slug
             </Label>
-            <Input id="slug" placeholder="tutorial-slug" className="font-mono text-sm" {...register('slug')} />
+            <Input id="slug" placeholder={`${noun}-slug`} className="font-mono text-sm" {...register('slug')} />
             {errors.slug && <p className="text-xs text-destructive">{errors.slug.message}</p>}
           </div>
 
@@ -317,9 +323,9 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
           />
 
           <RelatedFields
-            idPrefix="tutorial"
+            idPrefix={kind}
             register={register}
-            include={{ posts: true, tutorials: false, projects: true }}
+            include={config.relatedInclude}
           />
 
           {/* Image URL */}
@@ -353,7 +359,7 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
             <ToggleVisual checked={published} />
             <div>
               <p className="text-sm font-medium text-foreground">Published</p>
-              <p className="text-xs text-muted-foreground">Visible on the public blog</p>
+              <p className="text-xs text-muted-foreground">Visible on the public site</p>
             </div>
           </label>
           <label className="flex items-center gap-3 cursor-pointer select-none">
@@ -382,12 +388,15 @@ export function TutorialEditor({ tutorial }: TutorialEditorProps) {
           <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-muted/30">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Markdown source</span>
           </div>
-          <div className="flex-1 p-3">
+          <div className="flex-1 p-3 space-y-3">
+            <p className="rounded-lg border border-border bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
+              Plain URLs like https://example.com and www.example.com render as clickable links that open in a new tab. Use [label](url) for custom link text, or paste HTML links like &lt;a href=&quot;https://example.com&quot;&gt;Example&lt;/a&gt;.
+            </p>
             <textarea
               id="content"
               {...register('content')}
               rows={30}
-              placeholder="Write your post in Markdown…"
+              placeholder={`Write your ${noun} in Markdown…`}
               className="w-full h-full rounded-lg bg-muted/20 px-3 py-2.5 text-sm font-mono resize-y min-h-[420px] focus:outline-none focus:ring-2 focus:ring-ring border border-border"
             />
             {errors.content && (

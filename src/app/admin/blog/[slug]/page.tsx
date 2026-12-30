@@ -1,5 +1,5 @@
 import { getBlogPostAdmin } from '@/lib/blog';
-import { PostEditor } from '@/components/admin/post-editor';
+import { WritingEditor } from '@/components/admin/writing-editor';
 import { notFound } from 'next/navigation';
 
 interface EditPostPageProps {
@@ -12,5 +12,5 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
 
   if (!post) notFound();
 
-  return <PostEditor post={post} />;
+  return <WritingEditor kind="post" item={post} />;
 }
