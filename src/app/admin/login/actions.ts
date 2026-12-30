@@ -43,9 +43,11 @@ export async function signInAction(
   }
 
   // A valid Supabase account that isn't the site owner gets the same answer
-  // as a wrong password, and its new session is dropped straight away.
+  // as a wrong password, and its new session is dropped straight away. Scope is
+  // 'local' because the default ('global') would end that person's sessions on
+  // every other device too.
   if (!isAdminUser(data.user)) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
     console.error('Admin sign-in refused for a non-admin account.');
     return { error: 'Invalid email or password.' };
   }

@@ -25,7 +25,7 @@ The source for my personal site: a portfolio, a writing hub for articles and tut
 | Forms | React Hook Form with Zod schemas |
 | Analytics | PostHog, behind a cookie consent banner |
 | Testing | Vitest (unit and integration), Playwright (end to end) |
-| CI | GitHub Actions: lint, type check and tests with coverage thresholds on every pull request to `master` |
+| CI | GitHub Actions: lint, type check and tests with coverage thresholds on every pull request to `pre-release` or `master` |
 
 ## How it's put together
 
@@ -51,7 +51,7 @@ A few decisions worth knowing about:
 - **One owner, checked twice.** The dashboard accepts a single account, set by `ADMIN_USER_ID`. Middleware treats any other signed-in user as a visitor, and every admin Server Action re-checks the session and rate-limits calls, because Server Actions can be called directly without going through the page.
 - **Public reads go through RLS.** Public pages use the anon key, so Postgres policies decide what is visible: published rows only.
 - **One editor for two content types.** Articles and tutorials share the editor, the list and the data layer; only their wording, URLs and tables differ.
-- **The schema lives in the repo.** `supabase/migrations/` recreates every table, index, trigger and policy on an empty project. Each file is idempotent and explains why the change was made.
+- **The schema lives in the repo.** `supabase/migrations/` recreates every table, index, trigger, policy and grant on an empty project. Each file is idempotent and explains why the change was made.
 
 ## Running it locally
 
